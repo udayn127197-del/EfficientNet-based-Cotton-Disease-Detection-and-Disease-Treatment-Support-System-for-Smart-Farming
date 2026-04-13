@@ -30,11 +30,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = System.getenv("KEYSTORE_FILE")?.let { file(it) } ?: signingConfigs.getByName("debug").storeFile
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: System.getProperty("android.injected.signing.store.password")
+            keyAlias = System.getenv("KEY_ALIAS") ?: System.getProperty("android.injected.signing.key.alias")
+            keyPassword = System.getenv("KEY_PASSWORD") ?: System.getProperty("android.injected.signing.key.password")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 }
